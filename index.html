@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Shanba kungi qotar bazmu</title>
+
+    <!-- MOBILGA MOS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0f0f0f;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 26px;
+            line-height: 1.3;
+            margin-bottom: 24px;
+        }
+
+        #countdown {
+            font-size: 20px;
+            padding: 14px;
+            border-radius: 12px;
+            background: #1c1c1c;
+            margin-bottom: 28px;
+        }
+
+        .map {
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        iframe {
+            width: 100%;
+            height: 260px;
+            border: 0;
+        }
+
+        /* KATTA EKRANLAR UCHUN */
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 32px;
+            }
+            #countdown {
+                font-size: 22px;
+            }
+            iframe {
+                height: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Shanba kungi qotar bazmu</h1>
+
+    <div id="countdown">Yuklanmoqda...</div>
+
+    <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1091.7653392964223!2d69.29970698592324!3d41.36110237150225!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sru!2s!4v1766043404031!5m2!1sru!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <div class="map">
+        <iframe 
+            src="PASTE_GOOGLE_MAP_IFRAME_BU_YERGA"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+    </div>
+
+</div>
+
+<script>
+    const targetDate = new Date("2025-12-20T21:00:00").getTime();
+
+    const timer = setInterval(() => {
+        const now = new Date().getTime();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+            clearInterval(timer);
+            document.getElementById("countdown").innerHTML = "🎉 Bazm boshlandi!";
+            return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const minutes = Math.floor((diff / (1000 * 60)) % 60);
+        const seconds = Math.floor((diff / 1000) % 60);
+
+        document.getElementById("countdown").innerHTML =
+            `${days} kun ${hours} soat ${minutes} daqiqa ${seconds} soniya`;
+    }, 1000);
+</script>
+
+</body>
+</html>
