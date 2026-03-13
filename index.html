@@ -1,115 +1,155 @@
-<!DOCTYPE html>
-<html lang="uz">
+<!doctype html>
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Shanba kungi qotar bazmu</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VR Cell Lab</title>
 
-    <!-- MOBILGA MOS -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.5.4/dist/aframe-extras.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/super-hands@4.0.5/dist/super-hands.min.js"></script>
+  <script src="js/app.js"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            min-height: 100vh;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-            background: #0f0f0f;
-            color: #ffffff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 420px;
-            padding: 24px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 26px;
-            line-height: 1.3;
-            margin-bottom: 24px;
-        }
-
-        #countdown {
-            font-size: 20px;
-            padding: 14px;
-            border-radius: 12px;
-            background: #1c1c1c;
-            margin-bottom: 28px;
-        }
-
-        .map {
-            border-radius: 14px;
-            overflow: hidden;
-        }
-
-        iframe {
-            width: 100%;
-            height: 260px;
-            border: 0;
-        }
-
-        /* KATTA EKRANLAR UCHUN */
-        @media (min-width: 768px) {
-            h1 {
-                font-size: 32px;
-            }
-            #countdown {
-                font-size: 22px;
-            }
-            iframe {
-                height: 320px;
-            }
-        }
-    </style>
+  <style>
+    body { margin:0; overflow:hidden; }
+  </style>
 </head>
+
 <body>
 
-<div class="container">
+<!-- ENTER VR tugma (sizda ishlagan)
+npx http-server -p 8080
+npx localtunnel --port 8080 
+-->
+<button id="enterVR"
+  style="
+    position:fixed; right:16px; bottom:16px;
+    z-index:99999; padding:10px 14px; border:0;
+    border-radius:12px; background:#00F0FF; color:#001018;
+    font-weight:700; cursor:pointer;">
+  ENTER VR
+</button>
 
-    <h1>Shanba kungi qotar bazmu</h1>
+<a-scene
+  vr-mode-ui="enabled: true; enterVRButton: #enterVR"
+  webxr="referenceSpaceType: local; optionalFeatures: bounded-floor, hand-tracking"
+  renderer="colorManagement:true; physicallyCorrectLights:true"
+  background="color:#0b1020">
 
-    <div id="countdown">Yuklanmoqda...</div>
+  <a-assets timeout="20000">
+    <a-asset-item id="cellModel" src="assets/models/cell.glb"></a-asset-item>
+    <a-asset-item id="roomModel" src="assets/models/room.glb"></a-asset-item>
+  </a-assets>
 
-    <iframe src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1091.7653392964223!2d69.29970698592324!3d41.36110237150225!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sru!2s!4v1766043404031!5m2!1sru!2s" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    <div class="map">
-        <iframe 
-            src="PASTE_GOOGLE_MAP_IFRAME_BU_YERGA"
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade">
-        </iframe>
-    </div>
+  <a-entity raycaster-include-cell></a-entity>
 
-</div>
+  <!-- LIGHTS -->
+  <a-entity light="type:ambient; intensity:0.85"></a-entity>
+  <a-entity light="type:directional; intensity:1.4" position="2 4 1"></a-entity>
+  <a-entity light="type:point; intensity:0.55" position="-2 2 -2"></a-entity>
 
-<script>
-    const targetDate = new Date("2025-12-20T21:00:00").getTime();
+  <!-- ROOM -->
+  <a-entity id="room"
+            gltf-model="#roomModel"
+            position="0 0 0"
+            rotation="0 0 0"
+            scale="1 1 1"></a-entity>
 
-    const timer = setInterval(() => {
-        const now = new Date().getTime();
-        const diff = targetDate - now;
+  <!-- INFO PANEL -->
+  <a-entity id="infoPanel" position="0 1.70 -3.344" billboard>
+    <a-plane width="2.35" height="1.05" color="#0f1733" opacity="0.92"></a-plane>
 
-        if (diff <= 0) {
-            clearInterval(timer);
-            document.getElementById("countdown").innerHTML = "🎉 Bazm boshlandi!";
-            return;
-        }
+    <a-text id="infoTitle"
+            value="Hotspotni tanlang"
+            position="-1.08 0.34 0.01"
+            width="2.0"
+            wrap-count="34"
+            color="#FFFFFF"></a-text>
 
-        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-        const minutes = Math.floor((diff / (1000 * 60)) % 60);
-        const seconds = Math.floor((diff / 1000) % 60);
+    <a-text id="infoText"
+            value="VR: Trigger = hotspot tanlash. Grip(yon tugma) = hujayrani ushlab aylantirish/ko‘chirish.  Chap joystick = yurish, O‘ng joystick = burilish."
+            position="-1.08 0.10 0.01"
+            width="2.2"
+            color="#C9D1FF"></a-text>
+  </a-entity>
 
-        document.getElementById("countdown").innerHTML =
-            `${days} kun ${hours} soat ${minutes} daqiqa ${seconds} soniya`;
-    }, 1000);
-</script>
+  <!-- CELL WRAP -->
+  <a-entity id="cellWrap"
+            position="3.702 1.188 -1.287"
+            rotation="0 30 0"
+            class="grabbable"
+            ctrl-drag-rotate="target: #cellWrap; speed: 0.25">
 
+    <a-entity id="cell"
+              position="0 0 0"
+              gltf-model="#cellModel"
+              auto-fit-pivot="targetSize: 3.2"></a-entity>
+
+    <!-- NEON HOTSPOTS -->
+    <a-sphere class="hotspot"
+              neon-pulse
+              position="-0.981 0.998 -0.131"
+              radius="0.06"
+              material="color:#00F0FF; emissive:#00F0FF; emissiveIntensity:1.6"
+              hotspot-info="title: Membrana; text: 
+        Hujayra membranasi hujayrani tashqi muhitdan ajratadi.
+        Moddalar kirishi-chiqishini nazorat qiladi.
+        Himoya va muvozanatni saqlaydi."></a-sphere>
+
+    <a-sphere class="hotspot"
+              neon-pulse
+              position="0.197 1.024 -0.461"
+              radius="0.06"
+              material="color:#00F0FF; emissive:#00F0FF; emissiveIntensity:1.6"
+              hotspot-info="title: Yadro; text: 
+        Yadro DNKni saqlaydi.
+        Hujayra faoliyatini boshqaradi.
+        Bo‘linish jarayonlarida muhim rol o‘ynaydi."></a-sphere>
+
+    <a-sphere class="hotspot"
+              neon-pulse
+              position="0.368 0.992 0.780"
+              radius="0.06"
+              material="color:#00F0FF; emissive:#00F0FF; emissiveIntensity:1.6"
+              hotspot-info="title: Sitoplazma; text:  
+              Hujayra membranasi hujayrani tashqi muhitdan ajratadi,
+              Moddalar kirishi-chiqishini nazorat qiladi,
+              Himoya va muvozanatni saqlaydi."></a-sphere>
+  </a-entity>
+
+  <!-- ✅ PLAYER RIG (balandlik 1.5x: 1.6 -> 2.4) -->
+  <a-entity id="rig"
+            room-bounds="room:#room; rig:#rig; padding:0.25"
+            position="0 2.4 0"
+            arrow-move="speed: 2.2"
+            movement-controls="enabled: true; speed: 0.15; fly: false"
+            vr-snap-turn="enabled:true; snapDeg:30">
+
+    <a-camera id="cam"
+              wasd-controls="enabled:false"
+              look-controls="pointerLockEnabled: true">
+      <a-cursor raycaster="objects: .hotspot, .grabbable"></a-cursor>
+    </a-camera>
+
+    <!-- ✅ Quest 3 controllerlar: nur chiqishi uchun line qo‘shdik -->
+    <a-entity id="leftHand"
+          oculus-touch-controls="hand: left"
+          raycaster="objects: .hotspot, .grabbable; far: 15; showLine: true; lineColor: #00F0FF"
+          controller-clicker="targets: .hotspot"
+          super-hands
+          xr-grabber="targets: .grabbable">
+</a-entity>
+
+<a-entity id="rightHand"
+          oculus-touch-controls="hand: right"
+          raycaster="objects: .hotspot, .grabbable; far: 15; showLine: true; lineColor: #00F0FF"
+          controller-clicker="targets: .hotspot"
+          super-hands
+          xr-grabber="targets: .grabbable">
+</a-entity>
+
+  </a-entity>
+
+</a-scene>
 </body>
 </html>
